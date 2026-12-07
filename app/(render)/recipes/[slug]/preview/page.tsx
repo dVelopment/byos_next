@@ -39,6 +39,9 @@ export default async function RecipePreviewPage({
 		render_token: renderToken,
 	} = await searchParams;
 	const userId = consumeBrowserRenderContext(renderToken);
+	// proxy.ts lets token-bearing requests through without a session; an
+	// unknown, expired or reused token must not render anything.
+	if (renderToken !== undefined && !userId) notFound();
 
 	const resolved = await resolveReactRecipe(slug, userId ?? undefined);
 	if (!resolved) notFound();

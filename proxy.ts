@@ -43,6 +43,15 @@ export async function proxy(request: NextRequest) {
 		return NextResponse.next();
 	}
 
+	// Device renders screenshot the preview page from headless Chrome without a
+	// session; the page validates and consumes the single-use render_token.
+	if (
+		/^\/recipes\/[^/]+\/preview$/.test(pathname) &&
+		request.nextUrl.searchParams.has("render_token")
+	) {
+		return NextResponse.next();
+	}
+
 	// Skip auth check if authentication is disabled (mono-user mode)
 	if (!auth) {
 		return NextResponse.next();
