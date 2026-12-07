@@ -6,7 +6,15 @@ type BrowserRenderContext = {
 };
 
 const CONTEXT_TTL_MS = 30_000;
-const contexts = new Map<string, BrowserRenderContext>();
+// Shared via globalThis: the API route that creates tokens and the preview
+// page that consumes them are separate server bundles, each with its own copy
+// of module-level state.
+const store = globalThis as typeof globalThis & {
+	__byosBrowserRenderContexts?: Map<string, BrowserRenderContext>;
+};
+const contexts: Map<string, BrowserRenderContext> =
+	store.__byosBrowserRenderContexts ?? new Map();
+store.__byosBrowserRenderContexts = contexts;
 
 function cleanupExpiredContexts(now = Date.now()): void {
 	for (const [token, context] of contexts) {
